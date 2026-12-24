@@ -50,7 +50,7 @@ jobs:
           uv run alembic upgrade head
           uv run python -m app.seed
           nohup uv run uvicorn app.main:app --port 8000 > /tmp/api.log 2>&1 &
-          cd frontend
+          cd ../frontend
           nohup npm run dev > /tmp/web.log 2>&1 &
           curl --retry 30 --retry-all-errors --retry-delay 1 -sSf http://localhost:5173/api/health
 
