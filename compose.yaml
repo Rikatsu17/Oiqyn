@@ -1,0 +1,41 @@
+# Development setup: docker compose up --build, then open http://localhost:5173
+services:
+  db:
+    image: postgres:16
+    environment: # local development only
+      POSTGRES_USER: oiqyn
+      POSTGRES_PASSWORD: oiqyn
+      POSTGRES_DB: oiqyn
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: ["db-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U oiqyn"]
+      interval: 2s
+      retries: 30
+
+  api:
+    build: backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://oiqyn:oiqyn@db:5432/oiqyn
+    command: sh -c "alembic upgrade head && python -m app.seed && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir app"
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: ["./backend:/srv"]
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 2s
+      retries: 30
+
+  web:
+    build: frontend
+    environment:
+      API_URL: http://api:8000
+      WATCH_POLLING: "true"
+    ports: ["127.0.0.1:5173:5173"]
+    volumes: ["./frontend/src:/srv/src", "./frontend/public:/srv/public"]
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  db-data:

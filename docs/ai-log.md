@@ -1,8 +1,9 @@
 # Oiqyn — AI Use Log
 
 This log records AI tools used in the Oiqyn capstone project, what they were
-used for, and which files they affected. Every AI-assisted output was reviewed
-by the students and can be explained by the team.
+used for, and which files they affected. Every AI-assisted output is reviewed
+by the students before it is used. The last column shows who reviewed it, or that
+the review is still pending.
 
 ## Summary
 
@@ -10,6 +11,7 @@ by the students and can be explained by the team.
 |---|---|---|---|---|
 | 12 Dec 2026 | Claude (Anthropic), Claude Code | Change the PA1 report draft in the required section order from existing analysis that were given by Rassul Sakenov; draft comparison tables. | docs/pa1-report.md, PA1 report (.docx), Week 1 charter (.docx), this log | Rassul Sakenov |
 | 20-24 October 2026 | [ChatGPT] | [Structuring the literature review and supervisor feedback] | docs/03-literature-review.md | Rassul Sakenov |
+| 24 Dec 2026 | Claude (Anthropic), Claude Code | Write the first version of the web application, its tests, draft scenes and lessons, and the architecture notes, from the project documents and the concept chosen by Daniyal Adilbekov. | backend/, frontend/, compose.yaml, .github/, docs/12-architecture.md, README.md (run section), this log | Pending: Daniyal Adilbekov, Rassul Sakenov |
 
 ## Key prompts
 
@@ -29,6 +31,14 @@ review.
 
 What we did with the result: structuring the literature review with supervisor feedback
 the analysis ourselves.
+
+### 2026-12-24 — Web application (Claude Code)
+
+> в общм сейчас мне нужно сделать думаю в целом веб приложение, закончить его функционально и визуально.
+
+What the tool did: wrote the backend, interface, tests, 24 draft scenes and six draft lessons.
+What still needs the team: review the code, check every scene and answer key, and agree the
+changed requirements with the supervisor.
 
 AI tools did not generate survey responses, interview findings or supervisor
 feedback; those come from the team's own research records and supervisor response.

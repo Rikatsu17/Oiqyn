@@ -1,0 +1,64 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: oiqyn
+          POSTGRES_PASSWORD: oiqyn
+          POSTGRES_DB: oiqyn
+        ports: ["5433:5432"]
+        options: --health-cmd "pg_isready -U oiqyn" --health-interval 2s --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Backend checks
+        working-directory: backend
+        run: |
+          uv sync --locked
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run pytest -q
+
+      - name: Frontend checks
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+
+      - name: Start the application
+        run: |
+          cd backend
+          uv run alembic upgrade head
+          uv run python -m app.seed
+          nohup uv run uvicorn app.main:app --port 8000 > /tmp/api.log 2>&1 &
+          cd frontend
+          nohup npm run dev > /tmp/web.log 2>&1 &
+          curl --retry 30 --retry-all-errors --retry-delay 1 -sSf http://localhost:5173/api/health
+
+      - name: Learner journey in a browser
+        working-directory: frontend
+        run: |
+          npx playwright install --with-deps chromium
+          npm run e2e
+
+      - if: failure()
+        run: tail -n 100 /tmp/api.log /tmp/web.log || true
