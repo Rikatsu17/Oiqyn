@@ -274,6 +274,18 @@ docker compose up --build
 
 Open <http://localhost:5173> and create an account. The API description is at <http://localhost:8000/docs>. Changes in `backend/app` and `frontend/src` appear without a restart. Stop with `Ctrl+C`. To also delete the local accounts and results, run `docker compose down -v`.
 
+### Open it on a phone
+
+The computer and the phone must be in the same Wi-Fi network. Start the application like this:
+
+```bash
+WEB_HOST=0.0.0.0 docker compose up --build
+```
+
+In Windows PowerShell: `$env:WEB_HOST = "0.0.0.0"; docker compose up --build`
+
+Then open `http://<computer address>:5173` on the phone. `hostname -I` on Linux or `ipconfig` on Windows shows the address. The connection is not encrypted, so do this only in a network you trust. Without `WEB_HOST` the site is available on this computer only.
+
 ### Run the checks
 
 You also need [uv](https://docs.astral.sh/uv/getting-started/installation/) and Node.js 22. Keep the application running, because the tests use its database server. They create a separate `oiqyn_test` database.

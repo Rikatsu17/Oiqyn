@@ -80,3 +80,25 @@ scoring rule is one function, `score_scene`.
 - Each skill has one recheck pair, so a second recheck shows the same scenes and may measure memory.
 - Each skill has one reliable and one flawed scene in the diagnostic. A learner who notices this
   can guess the second decision, but still has to find the evidence.
+
+## 7. Interface
+
+The look follows the idea of the project: a field of vision with blind spots.
+
+| Rule | Reason |
+|---|---|
+| Blue and white are what the learner can see. Orange is only a blind spot: "sure" and not counted. It is never a button or decoration. | One colour has one meaning on every screen. Blue and orange also stay different for people with colour vision deficiency. |
+| The first screen is the classic blind spot test. The page never hides the dot. | The visitor's own eye does it, so the idea is felt before it is explained. |
+| Each quarter of the map is a skill. A white quarter has reached its target. The surer the answer, the closer its dot is to the centre. | The state of four skills and the main problem are visible at a glance. The same facts are written as text below the map (NFR-03). |
+| Large movements take up to half a second and change only `transform` and `opacity`. | The browser can run them on the graphics processor, so they stay smooth on a weak phone. |
+| If "reduce motion" is on in the system, nothing moves. | Movement makes some people feel unwell. |
+
+| Where | What |
+|---|---|
+| `frontend/src/styles/tokens.css` | Colours, font and timing. Change them here and every screen follows. |
+| `frontend/src/components/VisionMap.tsx` | The map. The same component is on the landing page and on the home page. |
+| `frontend/src/pages/landing/` | The landing page: the test, one scene to try, the map step by step. |
+| `frontend/src/styles/learning.css` | Scenes, feedback, lessons and progress. They have the new colours; their layout is the next step. |
+
+The example scene on the landing page is made for that page and is not in the diagnostic, so trying
+it does not give away an answer.
