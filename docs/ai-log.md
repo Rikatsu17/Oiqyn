@@ -12,6 +12,7 @@ the review is still pending.
 | 12 Dec 2026 | Claude (Anthropic), Claude Code | Change the PA1 report draft in the required section order from existing analysis that were given by Rassul Sakenov; draft comparison tables. | docs/pa1-report.md, PA1 report (.docx), Week 1 charter (.docx), this log | Rassul Sakenov |
 | 20-24 October 2026 | [ChatGPT] | [Structuring the literature review and supervisor feedback] | docs/03-literature-review.md | Rassul Sakenov |
 | 24 Dec 2026 | Claude (Anthropic), Claude Code | Write the first version of the web application, its tests, draft scenes and lessons, and the architecture notes, from the project documents and the concept chosen by Daniyal Adilbekov. | backend/, frontend/, compose.yaml, .github/, docs/12-architecture.md, README.md (run section), this log | Pending: Daniyal Adilbekov, Rassul Sakenov |
+| 25 Dec 2026 | Claude (Anthropic), Claude Code | Design and build a new interface for the landing page, sign-up, sign-in and home page; update the browser tests; move the local database to a free port. | frontend/, compose.yaml, .github/workflows/ci.yml, backend/.env.example, backend/app/config.py, backend/tests/conftest.py, docs/12-architecture.md (section 7), README.md (phone section), this log | Pending: Daniyal Adilbekov, Rassul Sakenov |
 
 ## Key prompts
 
@@ -39,6 +40,15 @@ the analysis ourselves.
 What the tool did: wrote the backend, interface, tests, 24 draft scenes and six draft lessons.
 What still needs the team: review the code, check every scene and answer key, and agree the
 changed requirements with the supervisor.
+
+### 2026-12-25 — New design (Claude Code)
+
+> хочу чтобы оно было подходящим и для телефонов и для пк, дизайн был очень красивым и визуально были анимации, используй технологии которые были прописаны. [...] не делай дизайн как у прототипа, сделай совсем другое, чтото намного профессиональнее.
+
+What the tool did: proposed the "field of vision" look, rebuilt four screens, kept the server code
+and the learner journey, and found the fraud figure on the landing page with its source.
+What still needs the team: review the code, try the site on real phones, and check the source of the
+figure.
 
 AI tools did not generate survey responses, interview findings or supervisor
 feedback; those come from the team's own research records and supervisor response.
