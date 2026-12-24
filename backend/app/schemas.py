@@ -125,6 +125,21 @@ class MapScene(BaseModel):
     blind_spot: bool
 
 
+class MasteryStep(BaseModel):
+    kind: Kind
+    probability: float
+    scenes: int
+
+
+class MasteryOut(BaseModel):
+    """Bayesian Knowledge Tracing estimate. It does not affect the status."""
+
+    model_version: str
+    start: float
+    probability: float
+    steps: list[MasteryStep]
+
+
 class SkillOut(BaseModel):
     id: str
     title: str
@@ -135,6 +150,7 @@ class SkillOut(BaseModel):
     scored: int | None
     evidence_at: datetime | None
     scenes: list[MapScene]  # scenes behind the current status
+    mastery: MasteryOut | None  # null: no scored scenes yet
 
 
 class ActivitySummary(BaseModel):

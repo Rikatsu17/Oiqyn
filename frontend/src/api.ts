@@ -84,6 +84,13 @@ export interface MapScene {
   blind_spot: boolean
 }
 
+export interface Mastery {
+  model_version: string
+  start: number
+  probability: number
+  steps: { kind: Kind; probability: number; scenes: number }[]
+}
+
 export interface Skill {
   id: string
   title: string
@@ -94,6 +101,7 @@ export interface Skill {
   scored: number | null
   evidence_at: string | null
   scenes: MapScene[]
+  mastery: Mastery | null
 }
 
 export interface ActivitySummary {

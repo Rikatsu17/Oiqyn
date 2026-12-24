@@ -150,6 +150,7 @@ test('a new learner goes from sign-up to an updated profile', async ({ page }, i
   await page.getByLabel('Пароль').fill(password)
   await page.getByRole('button', { name: 'Войти' }).click()
   await page.getByRole('link', { name: 'Прогресс' }).click()
+  await expect(page.getByText('Начало 40%, диагностика 2%, практика 49%, новая проверка 97%')).toBeVisible()
   await expect(page.getByRole('row')).toHaveCount(4) // header and three attempts
   await page.getByLabel('Навык').selectOption('S01')
   await expect(page.getByRole('row')).toHaveCount(2)

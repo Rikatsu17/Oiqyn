@@ -2,14 +2,16 @@
 
 import hashlib
 import json
+from itertools import groupby
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
+from app.domain import mastery, scoring
 from app.domain import recommendation as rec
-from app.domain import scoring
 from app.models import (
     Activity,
+    Attempt,
     AttemptScene,
     RecommendationDecision,
     Scene,
@@ -17,7 +19,7 @@ from app.models import (
     SkillEvidence,
     User,
 )
-from app.schemas import MapScene, RecommendationOut, SkillOut
+from app.schemas import MapScene, MasteryOut, MasteryStep, RecommendationOut, SkillOut
 from app.services.catalogue import (
     activity_summary,
     all_skills,
@@ -56,8 +58,44 @@ def _scenes_behind(db: Session, row: SkillEvidence) -> list[MapScene]:
     ]
 
 
+def _mastery(db: Session, user: User) -> dict[str, MasteryOut]:
+    """Replay every saved answer. Nothing is stored, so new parameters need no migration."""
+    rows = db.execute(
+        select(
+            Scene.skill_id,
+            Attempt.submission_no,
+            Attempt.kind,
+            Scene.scene_key,
+            AttemptScene.is_correct,
+        )
+        .join(AttemptScene, AttemptScene.scene_id == Scene.id)
+        .join(Attempt, Attempt.id == AttemptScene.attempt_id)
+        .where(Attempt.user_id == user.id, Attempt.submitted_at.is_not(None))
+        .order_by(Scene.skill_id, Attempt.submission_no, AttemptScene.position)
+    )
+    result = {}
+    for skill_id, skill_rows in groupby(rows, key=lambda r: r.skill_id):
+        attempts = [
+            (kind, [mastery.SceneAnswer(r.scene_key, r.is_correct) for r in group])
+            for (_, kind), group in groupby(skill_rows, key=lambda r: (r.submission_no, r.kind))
+        ]
+        steps = mastery.trace(attempts)
+        if steps:
+            result[skill_id] = MasteryOut(
+                model_version=mastery.BKT.version,
+                start=mastery.BKT.prior,
+                probability=steps[-1].probability,
+                steps=[
+                    MasteryStep(kind=s.kind, probability=s.probability, scenes=s.scenes)
+                    for s in steps
+                ],
+            )
+    return result
+
+
 def get_profile(db: Session, user: User) -> list[SkillOut]:
     evidence = _evidence_rows(db, user)
+    estimates = _mastery(db, user)
     result = []
     for skill in all_skills(db):
         row = evidence.get(skill.id)
@@ -72,6 +110,7 @@ def get_profile(db: Session, user: User) -> list[SkillOut]:
                 scored=row and row.scored,
                 evidence_at=row and row.evidence_at,
                 scenes=_scenes_behind(db, row) if row else [],
+                mastery=estimates.get(skill.id),
             )
         )
     return result

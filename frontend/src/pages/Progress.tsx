@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { api } from '../api'
+import { MasteryList } from '../components/MasteryList'
 import { ErrorState, Loading } from '../components/ui'
 import { useLoad, useTitle } from '../hooks'
 import { formatDate, KIND, pluralWord } from '../labels'
@@ -46,6 +47,9 @@ export function Progress() {
           <dt>изученных приёмов</dt>
         </div>
       </dl>
+
+      <h2>Оценка владения навыком</h2>
+      <MasteryList skills={skills} />
 
       <div className="history-head">
         <h2>История попыток</h2>

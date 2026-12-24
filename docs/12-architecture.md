@@ -65,15 +65,52 @@ These changes come from the paired-scene concept and **still need the supervisor
 If the change is not accepted, the accounts, attempts, profile and recommendations stay. The
 scoring rule is one function, `score_scene`.
 
-## 5. Not built yet
+## 5. Diagnostic model: Bayesian Knowledge Tracing
+
+The model answers a different question from the 70% rule: how likely is it that the learner has the
+skill, given that people guess and slip? It is in `backend/app/domain/mastery.py`, configuration
+`bkt-v0.1`.
+
+| Parameter | Value | Meaning |
+|---|---|---|
+| Prior | 0.40 | Chance of having the skill before any answers |
+| Guess | 0.15 | Chance that a scene counts without the skill |
+| Slip | 0.15 | Chance that a scene does not count despite the skill |
+| Learn | 0.15 | Chance of learning the skill during one practice |
+
+These four numbers are **assumptions made for the prototype**. They were not learned from data and have not
+been reviewed by the supervisor.
+
+**Example.** The start is 0.40. After one counted scene the estimate is
+0.40 × 0.85 / (0.40 × 0.85 + 0.60 × 0.15) = 0.79. After the second it is 0.96. One counted scene
+and one missed scene bring it back to 0.40.
+
+How it differs from the textbook version:
+
+- The chance to learn is applied after a practice attempt, not after every answer, because feedback
+  comes only at the end and a diagnostic is not a lesson.
+- A scene counts once. After its feedback, a repeated answer shows memory.
+- Confidence is not used. It stays a separate signal for blind spots.
+
+The estimate is shown on the progress page. It changes neither the skill status nor the
+recommendation. It is recalculated from saved answers on each request, so new parameters need no
+database change.
+
+**Do the parameters matter?** `python -m app.bkt_check` takes all 81 possible diagnostic results
+and puts the estimate into the 70/20/10 formula. With the chosen parameters the recommended
+activity is the same as with the 70% rule in all 81 cases. With 26 other parameter sets the choice
+changes in 0 to 29 cases. So with two scenes per skill the model adds a clearer estimate, not
+better recommendations, and the parameters need review before it is used for ranking.
+
+## 6. Not built yet
 
 - Content administration (FR-10). Until then, edit `backend/app/content/*.json` and run
   `python -m app.seed`. The command checks answer keys, pairs and prerequisite cycles.
-- Bayesian Knowledge Tracing and ranking by confident errors.
+- Ranking by mastery and confident errors. The mastery estimate is shown but not used yet.
 - The FR-12 comparison command with 20 profiles. The baseline method is already in the code.
 - Limits on repeated sign-in attempts, HTTPS deployment, and the NFR-05 load test.
 
-## 6. Known limits
+## 7. Known limits
 
 - The 24 scenes and six lessons are drafts written with an AI tool. Both team members need to
   check the wording and answer keys before anyone is assessed with them.
@@ -81,7 +118,7 @@ scoring rule is one function, `score_scene`.
 - Each skill has one reliable and one flawed scene in the diagnostic. A learner who notices this
   can guess the second decision, but still has to find the evidence.
 
-## 7. Interface
+## 8. Interface
 
 The look follows the idea of the project: a field of vision with blind spots.
 

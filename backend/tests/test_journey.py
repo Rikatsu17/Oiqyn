@@ -42,6 +42,22 @@ def test_full_journey(learner):
     assert kinds == ["recheck", "practice", "diagnostic"]
 
 
+def test_mastery_follows_the_attempts_without_changing_the_rules(learner):
+    assert learner.profile()["S03"]["mastery"] is None
+    learner.take(GAPS)
+    advice = learner.recommendation()
+    learner.take("11", "practice", "A03")
+    learner.take("11", "practice", "A03")  # the same scenes again add nothing
+    assert learner.recommendation() == advice
+    assert learner.profile()["S03"]["status"] == "needs_practice"
+    learner.take("11", "recheck", "A03")
+
+    mastery = learner.profile()["S03"]["mastery"]
+    steps = [(s["kind"], round(s["probability"] * 100)) for s in mastery["steps"]]
+    assert steps == [("diagnostic", 2), ("practice", 49), ("recheck", 97)]
+    assert mastery["model_version"] == "bkt-v0.1"
+
+
 def test_diagnostic_covers_every_skill_without_leaking_answers(learner):
     attempt = learner.start()
     assert sorted(s["skill_id"] for s in attempt["scenes"]) == sorted(
