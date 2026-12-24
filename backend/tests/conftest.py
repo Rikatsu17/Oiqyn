@@ -6,7 +6,7 @@ Set TEST_DATABASE_URL to use another server. The database name must end with "_t
 import os
 
 os.environ["DATABASE_URL"] = os.environ.get(
-    "TEST_DATABASE_URL", "postgresql+psycopg://oiqyn:oiqyn@localhost:5433/oiqyn_test"
+    "TEST_DATABASE_URL", "postgresql+psycopg://oiqyn:oiqyn@localhost:54329/oiqyn_test"
 )
 
 import pytest

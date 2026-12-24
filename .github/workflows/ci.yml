@@ -18,7 +18,7 @@ jobs:
           POSTGRES_USER: oiqyn
           POSTGRES_PASSWORD: oiqyn
           POSTGRES_DB: oiqyn
-        ports: ["5433:5432"]
+        ports: ["54329:5432"]
         options: --health-cmd "pg_isready -U oiqyn" --health-interval 2s --health-retries 30
     steps:
       - uses: actions/checkout@v4

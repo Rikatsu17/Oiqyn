@@ -6,7 +6,7 @@ services:
       POSTGRES_USER: oiqyn
       POSTGRES_PASSWORD: oiqyn
       POSTGRES_DB: oiqyn
-    ports: ["127.0.0.1:5433:5432"]
+    ports: ["127.0.0.1:54329:5432"]
     volumes: ["db-data:/var/lib/postgresql/data"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U oiqyn"]
@@ -32,7 +32,8 @@ services:
     environment:
       API_URL: http://api:8000
       WATCH_POLLING: "true"
-    ports: ["127.0.0.1:5173:5173"]
+    # WEB_HOST=0.0.0.0 opens the site to phones in the same Wi-Fi (see README).
+    ports: ["${WEB_HOST:-127.0.0.1}:5173:5173"]
     volumes: ["./frontend/src:/srv/src", "./frontend/public:/srv/public"]
     depends_on:
       api: { condition: service_healthy }
