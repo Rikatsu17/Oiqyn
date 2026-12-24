@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { api, ApiError, type Kind } from './api'
 import { useAuth } from './auth-context'
@@ -72,4 +72,18 @@ export function useTitle(title: string) {
   useEffect(() => {
     document.title = `${title} · Oiqyn`
   }, [title])
+}
+
+/** A new page starts from its top. */
+export function useScrollTop(page: string) {
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [page])
+}
+
+/** Colour of the browser bar on phones. */
+export function useThemeColor(color: string) {
+  useEffect(() => {
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color)
+  }, [color])
 }

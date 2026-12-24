@@ -3,9 +3,10 @@ import { STATUS } from '../labels'
 
 export function Loading() {
   return (
-    <p className="loading" role="status">
-      Загружаем…
-    </p>
+    <div className="loading" role="status">
+      <i />
+      <span className="sr">Загружаем</span>
+    </div>
   )
 }
 

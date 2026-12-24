@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { api } from '../api'
 import { ErrorState, Loading } from '../components/ui'
 import { useLoad, useTitle } from '../hooks'
-import { formatDate, KIND } from '../labels'
+import { formatDate, KIND, pluralWord } from '../labels'
 
 export function Progress() {
   useTitle('Прогресс')
@@ -37,7 +37,7 @@ export function Progress() {
         </div>
         <div>
           <dd>{attempts.length}</dd>
-          <dt>завершённых попыток</dt>
+          <dt>{pluralWord(attempts.length, 'завершённая попытка', 'завершённые попытки', 'завершённых попыток')}</dt>
         </div>
         <div>
           <dd>

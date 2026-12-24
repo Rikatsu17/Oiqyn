@@ -3,6 +3,7 @@ import { defineConfig, devices } from '@playwright/test'
 // Start the API and the frontend first (see README, "Run the application").
 export default defineConfig({
   testDir: 'e2e',
+  fullyParallel: true, // every test signs up its own learner
   timeout: 60_000,
   expect: { timeout: 7_000 },
   use: {

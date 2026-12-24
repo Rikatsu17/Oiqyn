@@ -1,19 +1,24 @@
-import { useEffect, useState, type ReactNode } from 'react'
-import { api, ApiError, type User } from './api'
-import { AuthContext } from './auth-context'
-import { ErrorState, Loading } from './components/ui'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { api, type ApiError, type User } from './api'
+import { AuthContext, rememberSession } from './auth-context'
 
+/** Public pages are shown at once. Only signed-in pages wait for the answer (see Layout). */
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null | undefined>(undefined)
+  const [user, setUserState] = useState<User | null | undefined>(undefined)
   const [error, setError] = useState<ApiError | null>(null)
+
+  const setUser = useCallback((next: User | null) => {
+    rememberSession(next !== null)
+    setError(null)
+    setUserState(next)
+  }, [])
 
   useEffect(() => {
     api.me().then(setUser, (reason: ApiError) =>
       reason.status === 401 ? setUser(null) : setError(reason),
     )
-  }, [])
+  }, [setUser])
 
-  if (error) return <ErrorState error={error} retry={() => window.location.reload()} />
-  if (user === undefined) return <Loading />
-  return <AuthContext value={{ user, setUser }}>{children}</AuthContext>
+  const value = useMemo(() => ({ user, error, setUser }), [user, error, setUser])
+  return <AuthContext value={value}>{children}</AuthContext>
 }

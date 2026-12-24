@@ -24,8 +24,11 @@ const dateFormat = new Intl.DateTimeFormat('ru', { day: 'numeric', month: 'long'
 export const formatDate = (iso: string) => dateFormat.format(new Date(iso))
 
 const pluralRules = new Intl.PluralRules('ru')
-/** plural(3, 'сцена', 'сцены', 'сцен') gives "3 сцены" */
-export function plural(count: number, one: string, few: string, many: string) {
+/** pluralWord(3, 'сцена', 'сцены', 'сцен') gives "сцены" */
+export function pluralWord(count: number, one: string, few: string, many: string) {
   const rule = pluralRules.select(count)
-  return `${count} ${rule === 'one' ? one : rule === 'few' ? few : many}`
+  return rule === 'one' ? one : rule === 'few' ? few : many
 }
+/** The same with the number: "3 сцены" */
+export const plural = (count: number, one: string, few: string, many: string) =>
+  `${count} ${pluralWord(count, one, few, many)}`
