@@ -1,10 +1,11 @@
-import { useState, type FormEvent } from 'react'
+import { useState, ViewTransition, type FormEvent, type ReactNode } from 'react'
 import { Link, Navigate, useLocation } from 'react-router'
 import { api } from '../api'
 import { useAuth } from '../auth-context'
-import { Brand } from '../components/Layout'
+import { Brand } from '../components/Brand'
+import { Icon } from '../components/icons'
 import { ActionError } from '../components/ui'
-import { useAction, useTitle } from '../hooks'
+import { useAction, useScrollTop, useThemeColor, useTitle } from '../hooks'
 
 interface FieldProps {
   name: string
@@ -13,21 +14,25 @@ interface FieldProps {
   autoComplete: string
   error?: string
   hint?: string
+  children?: ReactNode
 }
 
-function Field({ name, label, error, hint, ...input }: FieldProps) {
+function Field({ name, label, error, hint, children, ...input }: FieldProps) {
   return (
     <div className="field">
       <label htmlFor={name}>{label}</label>
-      <input
-        id={name}
-        name={name}
-        aria-invalid={Boolean(error)}
-        aria-describedby={error || hint ? `${name}-note` : undefined}
-        {...input}
-      />
+      <div className="field-box">
+        <input
+          id={name}
+          name={name}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error || hint ? `${name}-note` : undefined}
+          {...input}
+        />
+        {children}
+      </div>
       {(error || hint) && (
-        <p id={`${name}-note`} className={error ? 'field-error' : 'hint'}>
+        <p key={error} id={`${name}-note`} className={error ? 'field-error' : 'hint'}>
           {error ?? hint}
         </p>
       )}
@@ -40,19 +45,26 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const { state } = useLocation()
   const { busy, error, run } = useAction()
   const [empty, setEmpty] = useState<Record<string, string>>({})
+  const [visible, setVisible] = useState(false)
   const isNew = mode === 'register'
   useTitle(isNew ? 'Регистрация' : 'Вход')
+  useThemeColor('#1b2fd6')
+  useScrollTop(mode)
 
   if (user) return <Navigate to={state?.from ?? '/home'} replace />
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const form = new FormData(event.currentTarget)
-    const value = (name: string) => String(form.get(name) ?? '')
+    const form = event.currentTarget
+    const data = new FormData(form)
+    const value = (name: string) => String(data.get(name) ?? '')
     const names = isNew ? ['name', 'email', 'password'] : ['email', 'password']
     const missing = names.filter((name) => !value(name).trim())
     setEmpty(Object.fromEntries(missing.map((name) => [name, 'Заполни это поле.'])))
-    if (missing.length) return
+    if (missing.length) {
+      form.querySelector<HTMLInputElement>(`#${missing[0]}`)?.focus()
+      return
+    }
 
     const account = { email: value('email').trim(), password: value('password') }
     run(async () => {
@@ -62,13 +74,28 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
 
   const errors = { ...error?.fields, ...empty }
   return (
-    <div className="auth">
-      <header className="topbar">
+    <main className="auth">
+      <div className="auth-side on-blue">
         <Brand />
-      </header>
-      <main>
-        <form onSubmit={submit} noValidate>
+        <div>
           <h1>{isNew ? 'Создай аккаунт' : 'С возвращением'}</h1>
+          <p>
+            {isNew
+              ? 'В нём сохранится твоя карта, и будет видно, как она меняется.'
+              : 'Твоя карта и следующий шаг ждут внутри.'}
+          </p>
+        </div>
+        <div className="auth-sign" aria-hidden="true">
+          <svg className="cross" viewBox="0 0 32 32">
+            <path d="M16 3v26M3 16h26" />
+          </svg>
+          <ViewTransition name="spot" share="spot" default="none">
+            <i className="spot" />
+          </ViewTransition>
+        </div>
+      </div>
+      <div className="auth-sheet">
+        <form onSubmit={submit} noValidate>
           {isNew && (
             <Field name="name" label="Имя" type="text" autoComplete="name" error={errors.name} />
           )}
@@ -76,11 +103,20 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           <Field
             name="password"
             label="Пароль"
-            type="password"
+            type={visible ? 'text' : 'password'}
             autoComplete={isNew ? 'new-password' : 'current-password'}
             error={errors.password}
             hint={isNew ? 'Не короче 8 символов.' : undefined}
-          />
+          >
+            <button
+              type="button"
+              className="field-eye"
+              aria-label={visible ? 'Скрыть символы' : 'Показать символы'}
+              onClick={() => setVisible(!visible)}
+            >
+              <Icon name={visible ? 'eyeOff' : 'eye'} />
+            </button>
+          </Field>
           <ActionError error={error} />
           <button className="button" disabled={busy}>
             {isNew ? 'Создать аккаунт' : 'Войти'}
@@ -92,7 +128,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
             </Link>
           </p>
         </form>
-      </main>
-    </div>
+      </div>
+    </main>
   )
 }

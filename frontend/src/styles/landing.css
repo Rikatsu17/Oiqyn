@@ -1,0 +1,144 @@
+.landing { min-height: 100svh; background: var(--paper); }
+
+/* Hero */
+.hero { position: relative; isolation: isolate; display: grid; grid-template-rows: auto 1fr; min-height: 100svh; overflow: clip; background: var(--blue); color: #fff; }
+.hero-bar { position: relative; z-index: 4; display: flex; align-items: center; justify-content: space-between; min-height: 84px; padding: 0 var(--gutter); }
+.hero-bar .button { min-height: 46px; padding: 8px 22px; }
+/* The bar changes colour at the moment the edge of the growing dot passes under it. */
+.hero-bar .brand { transition: color 90ms var(--pass, 40ms); }
+.hero-bar .button { transition: color 90ms var(--pass, 170ms), background-color 90ms var(--pass, 170ms), transform var(--t-press) var(--out); }
+.hero-front { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); align-items: center; gap: clamp(36px, 6vw, 110px); padding: 8px var(--gutter) clamp(28px, 7vh, 84px); }
+.hero-text { display: grid; justify-items: start; gap: clamp(18px, 2.2vw, 28px); }
+.hero h1 { font-size: clamp(44px, min(6.15vw, 15vh), 116px); line-height: 0.96; letter-spacing: -0.05em; font-weight: 640; }
+.hero-text p { max-width: 36ch; font-size: clamp(18px, 1.45vw, 22px); }
+.hero-text > * { animation: rise 460ms var(--out) backwards; }
+.hero-text > :nth-child(2) { animation-delay: 60ms; }
+.hero-text > :nth-child(3) { animation-delay: 110ms; }
+
+.test { justify-self: end; display: grid; gap: 18px; width: min(100%, 640px); }
+.test > p { max-width: 46ch; font-size: 18px; color: var(--soft); }
+.test-field { display: flex; align-items: center; justify-content: space-between; padding: clamp(24px, 9vh, 92px) 0; }
+.cross { width: 32px; height: 32px; fill: none; stroke: #fff; stroke-width: 4.5; stroke-linecap: round; animation: pop 420ms 180ms var(--spring) backwards; }
+.spot { position: relative; z-index: 2; display: block; width: clamp(46px, 6.4vw, 92px); aspect-ratio: 1; border-radius: 50%; background: var(--spot); }
+.hero .spot { transition: transform var(--t-open) var(--in-out); animation: pop 520ms 260ms var(--spring) backwards; }
+.test .link, .hero-answer .link { color: inherit; }
+.test .test-help { color: #fff; animation: rise var(--t-move) var(--out); }
+.for-touch { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .for-touch { display: inline; }
+  .for-mouse { display: none; }
+}
+
+/* The dot covers the screen. Only its scale changes, so it stays smooth on a phone. */
+.hero[data-open='true'] { background: var(--spot); transition: background-color 0s var(--t-open); }
+.hero[data-open='true'] .spot { transform: scale(var(--grow, 40)); }
+.hero[data-open='true'] .hero-bar .brand { --pass: 370ms; color: var(--ink); }
+.hero[data-open='true'] .hero-bar .button { --pass: 220ms; background: rgb(11 16 48 / 12%); color: var(--ink); }
+.hero[data-open='true'] :focus-visible { outline-color: var(--ink); }
+.hero-answer { position: absolute; inset: 0; z-index: 3; display: grid; align-content: center; justify-items: start; gap: 18px; padding: 90px var(--gutter) 40px; color: var(--ink); pointer-events: none; }
+.hero-answer h2 { max-width: 13ch; margin-bottom: 8px; font-size: clamp(42px, 6.6vw, 112px); line-height: 0.98; letter-spacing: -0.048em; }
+.hero-answer p { max-width: 44ch; font-size: clamp(18px, 1.6vw, 23px); }
+.hero-answer .buttons { margin-top: 12px; }
+.hero-answer > * { opacity: 0; transform: translateY(20px); transition: opacity 90ms, transform 0s 90ms; }
+.hero[data-open='true'] .hero-answer { pointer-events: auto; }
+.hero[data-open='true'] .hero-answer > * { opacity: 1; transform: none; transition: opacity 260ms var(--wait), transform 420ms var(--wait) var(--out); }
+.hero-answer > :nth-child(1) { --wait: 230ms; }
+.hero-answer > :nth-child(2) { --wait: 280ms; }
+.hero-answer > :nth-child(3) { --wait: 330ms; }
+.hero-answer > :nth-child(4) { --wait: 380ms; }
+
+/* One scene to try */
+.demo { display: grid; grid-template: 'chat head' auto 'chat panel' 1fr / minmax(0, 1.08fr) minmax(0, 1fr); gap: 28px clamp(32px, 6vw, 100px); max-width: 1440px; margin: 0 auto; padding: clamp(64px, 9vw, 136px) var(--gutter); overflow-x: clip; }
+.demo header { grid-area: head; display: grid; gap: 14px; }
+.demo h2 { font-size: clamp(34px, 4.2vw, 60px); }
+.demo header p { font-size: 19px; color: var(--muted); }
+.demo-chat { grid-area: chat; align-self: start; display: grid; gap: 14px; padding: clamp(16px, 3vw, 44px); border-radius: 32px; background: var(--tint); }
+.bubble-me { justify-self: end; max-width: 84%; padding: 14px 20px; border-radius: 24px 24px 6px 24px; background: var(--blue); color: #fff; }
+.bubble-ai { display: grid; gap: 14px; max-width: 94%; padding: 20px; border-radius: 24px 24px 24px 6px; background: #fff; }
+.bubble-ai > p { font-size: clamp(20px, 1.9vw, 25px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+.bubble-ai blockquote { display: grid; gap: 6px; margin: 0; padding: 16px 18px; border-radius: 16px; background: var(--tint); font-size: 16.5px; }
+.bubble-ai mark { margin: 0 -0.14em; padding: 0.04em 0.14em; border-radius: 5px; background: linear-gradient(var(--spot), var(--spot)) no-repeat 0 0 / 0 100%; color: inherit; transition: background-size 460ms var(--out); }
+.demo-chat[data-done='true'] mark { background-size: 100% 100%; }
+.demo-panel { grid-area: panel; min-height: 404px; }
+.demo-step { display: grid; gap: 18px; animation: slide-in var(--t-move) var(--out); }
+.demo-step h3 { font-size: clamp(23px, 2vw, 28px); letter-spacing: -0.025em; }
+.demo-choice { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+.demo-choice button { min-height: 76px; padding: 10px; border: 0; border-radius: 24px; background: var(--tint); color: var(--blue-deep); font-size: 18px; font-weight: 600; transition: transform var(--t-press) var(--out), background-color var(--t-press), color var(--t-press); }
+.demo-choice button:active { transform: scale(0.96); }
+@media (hover: hover) { .demo-choice button:hover { background: var(--blue); color: #fff; } }
+.demo-grid { display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px; align-items: center; }
+.demo-grid span { font-size: 15px; color: var(--muted); text-align: center; }
+.demo-grid b { display: grid; place-items: center; min-height: 66px; padding: 8px; border-radius: 18px; background: var(--tint); color: var(--muted); font-size: 16px; font-weight: 600; line-height: 1.2; text-align: center; }
+.demo-grid b.hit { background: var(--blue); color: #fff; animation: pop 420ms 120ms var(--spring) backwards; }
+.demo-grid b.hit.blind { background: var(--spot); color: var(--ink); }
+
+/* The map, stage by stage */
+.how { display: grid; grid-template: 'head map' auto 'steps map' auto / minmax(0, 600px) minmax(0, 440px); align-content: center; justify-content: center; gap: 26px clamp(32px, 9vw, 160px); padding: clamp(64px, 8vw, 124px) var(--gutter); background: var(--blue); color: #fff; }
+.how h2 { grid-area: head; align-self: end; font-size: clamp(34px, 4.2vw, 60px); }
+.how ol { grid-area: steps; }
+.how li button { position: relative; display: grid; gap: 4px; width: 100%; padding: 14px 0 14px 38px; border: 0; background: none; color: var(--soft); text-align: left; transition: color var(--t-move); }
+.how li button::before { content: ''; position: absolute; left: 3px; top: 21px; width: 15px; height: 15px; border: 3px solid currentColor; border-radius: 50%; transition: transform var(--t-move) var(--spring), background-color var(--t-move); }
+.how li button b { font-size: 21px; font-weight: 620; letter-spacing: -0.02em; line-height: 1.25; }
+.how li button:hover, .how li button[aria-pressed='true'] { color: #fff; }
+.how li button[aria-pressed='true']::before { background: #fff; transform: scale(1.35); }
+.how .vision { grid-area: map; align-self: center; }
+
+/* One in five */
+.why { display: grid; gap: clamp(32px, 5vw, 72px); max-width: 1440px; margin: 0 auto; padding: clamp(64px, 9vw, 136px) var(--gutter); }
+.one-in-five { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(8px, 2vw, 32px); }
+.one-in-five i { aspect-ratio: 1; border-radius: 50%; background: var(--tint-deep); }
+.one-in-five i:nth-child(4) { background: var(--spot); }
+.why > div:last-child { display: grid; grid-template: auto 1fr / minmax(0, 1.6fr) minmax(0, 1fr); gap: 18px clamp(32px, 6vw, 100px); }
+.why h2 { grid-row: span 2; font-size: clamp(32px, 3.6vw, 51px); }
+.why p { max-width: 52ch; font-size: 18px; }
+
+.landing-end { position: relative; display: grid; justify-items: start; gap: 30px; padding: clamp(64px, 9vw, 136px) var(--gutter) 40px; overflow: clip; background: var(--blue); color: #fff; }
+.landing-end > .spot { position: absolute; z-index: 0; right: -5vw; top: clamp(48px, 7vw, 110px); width: clamp(130px, 33vw, 520px); }
+.landing-end h2 { max-width: 12ch; font-size: clamp(44px, 7.4vw, 116px); line-height: 0.97; letter-spacing: -0.05em; }
+.landing-end small { margin-top: clamp(32px, 6vw, 90px); color: var(--soft); }
+
+/* Sections rise a little while scrolling in. Text is never hidden, it only moves. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .demo-chat, .demo header, .how h2, .how ol, .why h2, .landing-end h2 { animation: lift linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+    .one-in-five i, .landing-end > .spot { animation: grow linear both; animation-timeline: view(); animation-range: entry 0% cover 34%; }
+  }
+}
+@keyframes lift { from { transform: translateY(56px); } }
+@keyframes grow { from { transform: scale(0.35); } }
+
+/* One column for a phone and an upright tablet. A phone on its side keeps two. */
+@media (max-width: 640px), (max-width: 900px) and (orientation: portrait) {
+  .hero-front { grid-template-columns: minmax(0, 1fr); align-content: space-between; gap: 34px; padding-block: max(8px, (100svh - 640px) * 0.2) 26px; }
+  .hero h1 { font-size: clamp(44px, 14.4vw, 92px); }
+  .test { justify-self: stretch; gap: 10px; }
+  .test > p { font-size: 17px; }
+  .test-field { padding: clamp(18px, 4vh, 48px) 0; }
+}
+@media (min-width: 641px) and (max-width: 900px) and (orientation: portrait) {
+  .hero-front { align-content: space-evenly; padding-block: 0; }
+  .hero-text p { font-size: 22px; }
+}
+/* A short phone still shows the test and its button without scrolling. */
+@media (max-width: 640px) and (max-height: 700px) {
+  .hero-front { gap: 20px; padding-bottom: 16px; }
+  .hero-text { gap: 14px; }
+  .hero-text p { font-size: 17px; }
+  .test > p { font-size: 16px; }
+  .test-field { padding: 8px 0; }
+}
+@media (max-width: 900px) {
+  .hero-bar { min-height: 68px; }
+  .demo { grid-template: 'head' auto 'chat' auto 'panel' auto / minmax(0, 1fr); gap: 24px; }
+  .demo-panel { min-height: 0; }
+  .how { grid-template: 'head' auto 'map' auto 'steps' auto / minmax(0, 600px); gap: 30px; }
+  .why > div:last-child { grid-template: none / minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .landing-end > .spot { top: 18px; right: -26px; width: 104px; }
+}
+@media (max-height: 500px) {
+  .hero-answer { gap: 10px; padding-block: 68px 12px; }
+  .hero-answer h2 { max-width: none; margin-bottom: 0; font-size: 38px; }
+  .hero-answer .buttons { margin-top: 0; }
+}

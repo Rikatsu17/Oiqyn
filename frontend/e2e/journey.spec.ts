@@ -36,6 +36,12 @@ async function answerPair(page: Page) {
   }
 }
 
+/** The row of one skill on the home page. */
+const skill = (page: Page, title: string) =>
+  page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: title }) })
+
+const map = (page: Page) => page.getByRole('img', { name: /^Карта навыков/ })
+
 async function noSidewaysScroll(page: Page) {
   const extra = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -43,13 +49,44 @@ async function noSidewaysScroll(page: Page) {
   expect(extra).toBe(0)
 }
 
+test('the landing page lets a visitor find a blind spot', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }) // a robot would click while the page still scrolls
+  await page.goto('/')
+  await noSidewaysScroll(page)
+
+  // The dot opens the idea of the project and can be put back.
+  const opener = page.getByRole('button', { name: 'Точка исчезла' })
+  await opener.click()
+  await expect(page.getByRole('heading', { name: 'Точка была на месте всё время' })).toBeFocused()
+  await page.getByRole('button', { name: 'Вернуть точку' }).click()
+  await expect(opener).toBeFocused()
+  await opener.click()
+  await page.getByRole('link', { name: 'Проверить на примере' }).click()
+
+  // The same scene: sure and wrong is a blind spot, sure and right is not.
+  await expect(page.getByRole('heading', { name: 'Попробуй одну сцену' })).toBeInViewport()
+  await page.getByRole('button', { name: 'Вставлю', exact: true }).click()
+  await page.getByRole('button', { name: 'Точно', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Слепая зона', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Ответить иначе' }).click()
+  await page.getByRole('button', { name: 'Не вставлю', exact: true }).click()
+  await page.getByRole('button', { name: 'Точно', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Видишь ясно' })).toBeVisible()
+
+  // The example map shows a blind spot and then closes it.
+  await page.getByRole('button', { name: /^Посмотри на карту/ }).click()
+  await expect(map(page)).toHaveAccessibleName(/1 слепая зона/)
+  await page.getByRole('button', { name: /^Закрой слепую зону/ }).click()
+  await expect(map(page)).toHaveAccessibleName(/0 слепых зон/)
+  await noSidewaysScroll(page)
+})
+
 test('a new learner goes from sign-up to an updated profile', async ({ page }, info) => {
   const email = `e2e-${info.project.name}-${Date.now()}@example.com`
   const password = 'correct horse battery'
 
   await page.goto('/')
-  await noSidewaysScroll(page)
-  await page.getByRole('link', { name: 'Начать диагностику' }).click()
+  await page.getByRole('link', { name: 'Начать диагностику' }).first().click()
   await page.getByRole('button', { name: 'Создать аккаунт' }).click()
   await expect(page.getByText('Заполни это поле.')).toHaveCount(3)
   await page.getByLabel('Имя').fill('Аида')
@@ -79,6 +116,7 @@ test('a new learner goes from sign-up to an updated profile', async ({ page }, i
   await page.getByRole('link', { name: 'К следующему шагу' }).click()
   await expect(page.getByRole('heading', { name: 'Понять, чего от тебя хотят' })).toBeVisible()
   await expect(page.getByText('засчитано 0 из 2 сцен')).toBeVisible()
+  await expect(map(page)).toHaveAccessibleName(/2 слепые зоны/)
   await noSidewaysScroll(page)
   await page.getByRole('link', { name: 'Открыть занятие' }).click()
   await expect(page.getByRole('button', { name: 'Пройти новую проверку' })).toBeDisabled()
@@ -90,7 +128,7 @@ test('a new learner goes from sign-up to an updated profile', async ({ page }, i
   // Practice and the lesson did not change the profile.
   await expect(page.getByRole('heading', { name: 'Засчитано 2 из 2' })).toBeVisible()
   await page.getByRole('link', { name: 'Мой шаг' }).click()
-  const row = page.getByRole('row', { name: /Сообщения и просьбы/ })
+  const row = skill(page, 'Сообщения и просьбы')
   await expect(row.getByText('Нужна практика')).toBeVisible()
 
   // The recheck does.
@@ -100,8 +138,10 @@ test('a new learner goes from sign-up to an updated profile', async ({ page }, i
   await page.getByRole('link', { name: 'К следующему шагу' }).click()
   await expect(row.getByText('Цель достигнута')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Цель достигнута по всем навыкам' })).toBeVisible()
+  await expect(map(page)).toHaveAccessibleName(/0 слепых зон/)
 
   // Everything is still there after signing out and in again.
+  await page.getByRole('button', { name: /^Аккаунт/ }).click()
   await page.getByRole('button', { name: 'Выйти' }).click()
   await page.getByLabel('Почта').fill(email)
   await page.getByLabel('Пароль').fill('wrong password')
@@ -129,7 +169,7 @@ test('skipping everything gives no score', async ({ page }, info) => {
   }
   await expect(page.getByRole('heading', { name: 'Мало данных для результата' })).toBeVisible()
   await page.getByRole('link', { name: 'К следующему шагу' }).click()
-  await expect(page.getByText('Мало данных', { exact: true })).toHaveCount(4)
+  await expect(page.getByRole('listitem').getByText('Мало данных', { exact: true })).toHaveCount(4)
 })
 
 test('the diagnostic works from the keyboard alone', async ({ page }, info) => {

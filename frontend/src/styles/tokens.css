@@ -1,0 +1,66 @@
+/* One idea behind the look: a field of vision. Blue and white are what you can see.
+   Orange is only ever a blind spot, so it is never used for a button or decoration.
+   Blue and orange also stay different for people with colour vision deficiency. */
+:root {
+  color-scheme: light;
+
+  --blue: #1b2fd6;
+  --blue-deep: #1424a6;
+  --tint: #eef0ff;
+  --tint-deep: #d9defd;
+  --soft: #cdd3fb; /* secondary text on blue */
+  --spot: #ff7a45;
+  --spot-tint: #ffe8dd;
+  --spot-ink: #b1380a; /* orange text on white */
+  --ink: #0b1030;
+  --muted: #555c7d;
+  --line: #dcdff0;
+  --paper: #fff;
+
+  --font: 'Onest Variable', 'Segoe UI', system-ui, sans-serif;
+  --gutter: clamp(16px, 4.4vw, 72px);
+  --bar: 72px;
+
+  /* Motion: short, and only transform and opacity, so the browser can run it on the GPU. */
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+  --in-out: cubic-bezier(0.65, 0, 0.2, 1);
+  --spring: linear(0, 0.055, 0.184, 0.347, 0.515, 0.669, 0.798, 0.899, 0.972, 1.021, 1.049, 1.061, 1.063, 1.058, 1.048, 1.038, 1.027, 1.018, 1.011, 1.005, 1.001, 0.998, 1);
+  --t-press: 110ms;
+  --t-move: 240ms;
+  --t-open: 480ms;
+}
+
+@media (max-width: 760px) {
+  :root { --bar: 60px; }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+}
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(22px); }
+}
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.4); }
+}
+@keyframes appear {
+  from { opacity: 0; }
+}
+
+/* From the landing page to the sign-up form: the dot travels, the rest changes at once. */
+::view-transition-group(*) { animation-duration: var(--t-move); animation-timing-function: var(--out); }
+::view-transition-group(.spot) { animation-duration: 420ms; z-index: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
+/* Only the jump to the example scene glides. Everything else scrolls at once: a new screen,
+   search on the page, moving with the Tab key. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:has(#demo:target) { scroll-behavior: smooth; }
+}

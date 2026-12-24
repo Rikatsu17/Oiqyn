@@ -1,28 +1,28 @@
-import { useEffect } from 'react'
-import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router'
+import type { CSSProperties } from 'react'
+import { Navigate, NavLink, Outlet, useLocation } from 'react-router'
 import { api } from '../api'
 import { useAuth } from '../auth-context'
-import { useAction } from '../hooks'
-import { ActionError } from './ui'
+import { useAction, useScrollTop, useThemeColor } from '../hooks'
+import { Brand } from './Brand'
+import { Icon } from './icons'
+import { ActionError, ErrorState, Loading } from './ui'
 
-export function Brand() {
-  return (
-    <Link className="brand" to="/">
-      Oiqyn
-    </Link>
-  )
-}
+const TABS = [
+  { to: '/home', icon: 'map', text: 'Мой шаг' },
+  { to: '/activities', icon: 'book', text: 'Занятия' },
+  { to: '/progress', icon: 'progress', text: 'Прогресс' },
+] as const
 
-/** Frame for signed-in pages. Without a session it leads to the sign-in screen. */
+/** Frame for signed-in pages: tabs in the bar on a computer, at the bottom on a phone. */
 export function Layout() {
-  const { user, setUser } = useAuth()
+  const { user, error: authError, setUser } = useAuth()
   const { pathname } = useLocation()
   const { busy, error, run } = useAction()
+  useThemeColor('#ffffff')
+  useScrollTop(pathname)
 
-  useEffect(() => {
-    window.scrollTo(0, 0) // the braces matter: new browsers return a Promise here
-  }, [pathname])
-
+  if (authError) return <ErrorState error={authError} retry={() => window.location.reload()} />
+  if (user === undefined) return <Loading />
   if (!user) return <Navigate to="/login" replace state={{ from: pathname }} />
 
   const signOut = () =>
@@ -30,30 +30,43 @@ export function Layout() {
       await api.logout()
       setUser(null)
     })
+  const active = TABS.findIndex((tab) => pathname.startsWith(tab.to))
 
   return (
-    <>
+    <div className="app">
       <a className="skip" href="#main">
         К содержанию
       </a>
-      <header className="topbar">
-        <Brand />
-        <nav aria-label="Разделы">
-          <NavLink to="/home">Мой шаг</NavLink>
-          <NavLink to="/activities">Занятия</NavLink>
-          <NavLink to="/progress">Прогресс</NavLink>
+      <header className="app-bar">
+        <Brand to="/home" />
+        <nav
+          className="tabs"
+          aria-label="Разделы"
+          data-active={active >= 0}
+          style={{ '--tab': Math.max(active, 0) } as CSSProperties}
+        >
+          {TABS.map((tab) => (
+            <NavLink key={tab.to} to={tab.to}>
+              <Icon name={tab.icon} />
+              {tab.text}
+            </NavLink>
+          ))}
         </nav>
-        <div className="account">
-          <span>{user.name}</span>
-          <button className="link" onClick={signOut} disabled={busy}>
+        <button className="avatar" popoverTarget="account" aria-label={`Аккаунт: ${user.name}`}>
+          {user.name.slice(0, 1).toUpperCase()}
+        </button>
+        <div id="account" popover="auto">
+          <strong>{user.name}</strong>
+          <span>{user.email}</span>
+          <button className="button secondary" onClick={signOut} disabled={busy}>
             Выйти
           </button>
+          <ActionError error={error} />
         </div>
       </header>
-      {error && <ActionError error={error} />}
       <main id="main" tabIndex={-1}>
         <Outlet />
       </main>
-    </>
+    </div>
   )
 }

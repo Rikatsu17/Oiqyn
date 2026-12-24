@@ -2,11 +2,20 @@
 <html lang="ru">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0f3d38" />
-    <meta name="description" content="Oiqyn учит решать, чему в цифровой среде можно верить, а что надо проверить." />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1b2fd6" />
+    <meta name="description" content="Oiqyn находит твои цифровые слепые зоны: места, где ответ кажется точным, а он неверный." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/onest/files/onest-cyrillic-wght-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/onest/files/onest-latin-wght-normal.woff2" />
     <title>Oiqyn</title>
+    <!-- The public pages are blue. The window is blue at once, so it does not flash white while the app loads. -->
+    <style>
+      .public:has(#root:empty) { background: #1b2fd6; }
+    </style>
+    <script>
+      if (/^\/(login|register)?$/.test(location.pathname)) document.documentElement.className = 'public'
+    </script>
   </head>
   <body>
     <div id="root"></div>
