@@ -1,0 +1,27 @@
+/* The map is always drawn on blue: lit quarters are white, blind spots are orange. */
+.vision { display: grid; grid-template: 'a b' auto 'map map' auto 'c d' auto / 1fr 1fr; gap: 14px 16px; width: 100%; max-width: 440px; margin-inline: auto; }
+.vision svg { grid-area: map; display: block; width: 100%; max-width: 380px; margin-inline: auto; overflow: visible; }
+
+.quarter .dim { fill: rgb(255 255 255 / 13%); }
+.quarter .lit { fill: #fff; opacity: 0; transform: scale(0.7); transform-origin: 200px 200px; transition: opacity var(--t-move) var(--out), transform 520ms var(--spring); }
+.quarter.met .lit { opacity: 1; transform: none; }
+
+.dot .core { fill: #fff; stroke: #fff; stroke-width: 6; transform: scale(0.42); transition: transform 420ms var(--spring), fill var(--t-move), fill-opacity var(--t-move), stroke var(--t-move); }
+.dot .ping { fill: var(--spot); opacity: 0; }
+.dot.pending .core { transform: scale(0.26); fill-opacity: 0.55; stroke-opacity: 0; }
+.dot.wrong .core { fill-opacity: 0; }
+.met .dot.right .core { fill: var(--blue); stroke: var(--blue); }
+.met .dot.wrong .core { stroke: var(--blue); }
+.dot.blind .core { fill: var(--spot); stroke: var(--spot); transform: scale(0.88); }
+.dot.blind .ping { animation: ping 900ms calc(var(--n) * 90ms + 200ms) var(--out) both; }
+@keyframes ping { from { opacity: 0.75; transform: scale(0.8); } to { opacity: 0; transform: scale(2.1); } }
+
+/* First appearance: quarters open from the centre one after another. */
+.quarter { animation: open-quarter 420ms calc(var(--i) * 55ms) var(--out) backwards; transform-origin: 200px 200px; }
+@keyframes open-quarter { from { opacity: 0; transform: scale(0.6); } }
+
+.vision-label { display: grid; gap: 2px; align-content: end; line-height: 1.25; }
+.vision-label b { font-weight: 620; }
+.vision-label span { font-size: 15px; color: var(--soft); }
+.vision-label:nth-of-type(even) { text-align: right; }
+.vision-label:nth-of-type(n + 3) { align-content: start; }

@@ -4,11 +4,11 @@
 
 Oiqyn is a diploma project for a web platform that helps students identify gaps in their digital skills and choose what to learn next. The planned platform will combine diagnostic tasks, short learning activities, progress tracking, and recommendations based on assessment results and prerequisite knowledge.
 
-**Current stage:** analysis, requirements definition, design, and planning.  
+**Current stage:** first working version of the learner journey, waiting for team review.  
 **First pre-defense:** 24 October 2026.  
 **Project board:** [Oiqyn on YouTrack](https://oiqyn.youtrack.cloud/issues/OIQ).
 
-Research documents are being prepared for review. The application, diagrams, and prototype are planned deliverables. Features described below are not yet implemented.
+The application in `backend/` and `frontend/` covers accounts, the diagnostic, the skill profile, an explained recommendation, practice, and a recheck. Content administration and evaluation are not built yet. See [how the application works](docs/12-architecture.md) and [setup](#14-setup-and-execution).
 
 ## 1. Academic Information
 
@@ -210,12 +210,13 @@ The README is the project overview. Detailed evidence and decisions will be main
 | Responsibilities, milestones, risks, and dependencies | `docs/09-management.md` |
 | Supervisor comments and resulting revisions | `docs/10-supervisor-feedback.md` |
 | Submission status and known limitations | `docs/11-submission.md` |
+| How the application works, decisions, and known limits | `docs/12-architecture.md` |
 | Context, use case, and component diagrams | `diagrams/` |
 | Key screen mockups and prototype scenarios | `prototype/` |
 
 This table defines the documentation structure. It does not imply that every listed document is complete or already available in the repository.
 
-Implementation folders will be added when needed: `frontend/`, `backend/`, `tests/`, and `config/`.
+The implementation is in `backend/` (API, database, rules, tests) and `frontend/` (interface, browser tests).
 
 ## 12. First Pre-defense Checklist
 
@@ -263,6 +264,66 @@ Passwords, API keys, participant contact details, and identifiable raw research 
 
 ## 14. Setup and Execution
 
-A runnable application is not yet available.
+### Run the application
 
-Installation instructions, environment variables, database migrations, run commands, and test commands will be added with the first working implementation.
+You need [Docker Desktop](https://www.docker.com/products/docker-desktop/). From the repository folder:
+
+```bash
+docker compose up --build
+```
+
+Open <http://localhost:5173> and create an account. The API description is at <http://localhost:8000/docs>. Changes in `backend/app` and `frontend/src` appear without a restart. Stop with `Ctrl+C`. To also delete the local accounts and results, run `docker compose down -v`.
+
+### Open it on a phone
+
+The computer and the phone must be in the same Wi-Fi network. Start the application like this:
+
+```bash
+WEB_HOST=0.0.0.0 docker compose up --build
+```
+
+In Windows PowerShell: `$env:WEB_HOST = "0.0.0.0"; docker compose up --build`
+
+Then open `http://<computer address>:5173` on the phone. `hostname -I` on Linux or `ipconfig` on Windows shows the address. The connection is not encrypted, so do this only in a network you trust. Without `WEB_HOST` the site is available on this computer only.
+
+### Run the checks
+
+You also need [uv](https://docs.astral.sh/uv/getting-started/installation/) and Node.js 22. Keep the application running, because the tests use its database server. They create a separate `oiqyn_test` database.
+
+```bash
+cd backend
+uv run pytest
+uv run ruff check .
+```
+
+```bash
+cd frontend
+npm ci
+npm run lint
+npm run build
+npx playwright install chromium
+npm run e2e
+```
+
+GitHub runs the same checks on every pull request.
+
+### Change scenes and lessons
+
+Edit `backend/app/content/scenes.json` or `catalogue.json`, then run:
+
+```bash
+docker compose exec api python -m app.seed
+```
+
+The command refuses incomplete pairs, missing answer keys, and prerequisite cycles. A changed scene becomes a new version, so earlier results do not change.
+
+### Change the database
+
+Edit `backend/app/models.py`, then create and apply a migration:
+
+```bash
+docker compose exec api alembic revision --autogenerate -m "what changed"
+docker compose exec api alembic upgrade head
+```
+
+Settings are listed in `backend/.env.example`. The password there and in `compose.yaml` is for local development only.
