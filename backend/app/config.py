@@ -6,7 +6,7 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    database_url: str = "postgresql+psycopg://oiqyn:oiqyn@localhost:5433/oiqyn"
+    database_url: str = "postgresql+psycopg://oiqyn:oiqyn@localhost:54329/oiqyn"
     session_days: int = 14
     # Must be true on any deployment that is reachable from the internet (HTTPS).
     cookie_secure: bool = False
